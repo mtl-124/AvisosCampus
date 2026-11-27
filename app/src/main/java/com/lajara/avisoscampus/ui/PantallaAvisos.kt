@@ -107,6 +107,24 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                     }
                 }
             }
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        "Avisos",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { vm.avisarAhora() }) {
+                        Text("Mostrar aviso")
+                    }
+                }
+            }
         }
     }
 }
