@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +44,7 @@ import com.lajara.avisoscampus.viewmodel.AvisosViewModel
 fun PantallaAvisos(vm: AvisosViewModel) {
     val contexto = LocalContext.current
     val permiso by vm.permiso.collectAsState()
+    val faltan by vm.faltan.collectAsState()
 
     val lanzador = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -122,6 +124,39 @@ fun PantallaAvisos(vm: AvisosViewModel) {
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = { vm.avisarAhora() }) {
                         Text("Mostrar aviso")
+                    }
+                }
+            }
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        "Recordatorio",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(
+                            onClick = { vm.recordarEn() },
+                            enabled = faltan == null
+                        ) {
+                            Text("Recordar en 10 s")
+                        }
+                        OutlinedButton(
+                            onClick = { vm.cancelarRecordatorio() },
+                            enabled = faltan != null
+                        ) {
+                            Text("Cancelar")
+                        }
+                    }
+                    faltan?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text("Faltan $it s", fontWeight = FontWeight.Bold)
                     }
                 }
             }
