@@ -15,19 +15,42 @@ import androidx.core.content.ContextCompat
 import com.lajara.avisoscampus.MainActivity
 import com.lajara.avisoscampus.R
 import com.lajara.avisoscampus.model.Aviso
+import com.lajara.avisoscampus.model.Origen
 
 object Notificador {
-    const val CANAL = "avisos"
+    const val CANAL_AVISOS = "avisos"
+    const val CANAL_URGENTES = "urgentes"
 
     fun crearCanal(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val canal = NotificationChannel(
-                CANAL,
+            val manager = context.getSystemService(NotificationManager::class.java)
+
+            val canalAvisos = NotificationChannel(
+                CANAL_AVISOS,
                 "Avisos",
                 NotificationManager.IMPORTANCE_DEFAULT
-            )
-            val manager = context.getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(canal)
+            ).apply {
+                description = "Avisos generales de la app"
+            }
+
+            val canalUrgentes = NotificationChannel(
+                CANAL_URGENTES,
+                "Urgentes",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Recordatorios que necesitan tu atención"
+                enableVibration(true)
+            }
+
+            manager?.createNotificationChannel(canalAvisos)
+            manager?.createNotificationChannel(canalUrgentes)
+        }
+    }
+
+    private fun obtenerCanalId(origen: Origen): String {
+        return when (origen) {
+            Origen.RECORDATORIO -> CANAL_URGENTES
+            Origen.BOTON, Origen.MODO_AVION -> CANAL_AVISOS
         }
     }
 
@@ -43,6 +66,13 @@ object Notificador {
     fun mostrar(context: Context, aviso: Aviso): Boolean {
         if (!tienePermiso(context)) return false
 
+        val canalId = obtenerCanalId(aviso.origen)
+        val prioridad = if (canalId == CANAL_URGENTES) {
+            NotificationCompat.PRIORITY_HIGH
+        } else {
+            NotificationCompat.PRIORITY_DEFAULT
+        }
+
         val intent = Intent(context, MainActivity::class.java)
         val pendiente = PendingIntent.getActivity(
             context,
@@ -51,11 +81,11 @@ object Notificador {
             PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notificacion = NotificationCompat.Builder(context, CANAL)
+        val notificacion = NotificationCompat.Builder(context, canalId)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(aviso.titulo)
             .setContentText(aviso.texto)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(prioridad)
             .setContentIntent(pendiente)
             .setAutoCancel(true)
             .build()
